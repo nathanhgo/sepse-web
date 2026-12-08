@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sepse na UTI · Portal de Pesquisa e Analisador CSV (IFSP)</title>
+  <meta name="description" content="Portal do projeto de mineração de dados em sepse na UTI (IFSP) com analisador CSV reproduzível para apoio à pesquisa médica." />
+  <meta property="og:title" content="Sepse na UTI · IFSP" />
+  <meta property="og:description" content="Achados em bases públicas de UTI e ferramenta aberta para testar o mesmo pipeline em novos CSVs clínicos." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" type="button" onclick="switchView('overview')">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h4l3-7 4 14 3-7h4" />
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">Sepse na UTI</span>
+          <span class="brand-inst">Instituto Federal de São Paulo</span>
+        </span>
+      </button>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <button class="nav-btn active" type="button" data-view="overview" onclick="switchView('overview')">Sobre o projeto</button>
+        <button class="nav-btn" type="button" data-view="analyzer" onclick="switchView('analyzer')">Analisador CSV</button>
+        <button class="nav-btn" type="button" data-view="results" onclick="switchView('results')">Resultados</button>
+        <a class="nav-btn" href="https://nathanhgo.github.io/sepse-web/" target="_blank" rel="noopener">Apresentação Medicina</a>
+      </nav>
+
+      <button class="btn btn-primary btn-sm" type="button" onclick="switchView('analyzer')">Testar CSV</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-overview" class="view active">
+      <p class="kicker">Projeto de Mineração de Dados em Saúde · IFSP</p>
+      <h1>O que registros públicos de UTI mostram sobre a detecção precoce de sepse</h1>
+      <p class="intro">
+        Aplicamos técnicas reprodutíveis de mineração de dados sobre séries públicas de sinais vitais e exames laboratoriais. Esta página resume o que foi possível observar sem prontuário completo e disponibiliza o mesmo fluxo para testar novas planilhas clínicas em CSV.
+      </p>
+
+      <div class="actions-row">
+        <button class="btn btn-primary" type="button" onclick="switchView('analyzer')">Abrir analisador CSV</button>
+        <button class="btn" type="button" onclick="loadStudyBaselineResults()">Ver resultados do estudo base</button>
+        <a class="btn" href="https://nathanhgo.github.io/sepse-web/" target="_blank" rel="noopener">Abrir apresentação para medicina</a>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-cell">
+          <span class="stat-num">40.336</span>
+          <span class="stat-desc">Internações públicas analisadas (PhysioNet 2019, dois hospitais)</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-num">1.299.870</span>
+          <span class="stat-desc">Horas elegíveis avaliadas na janela de 1 a 6 horas</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-num warm">3 modelos</span>
+          <span class="stat-desc">Árvore de Decisão, Random Forest e XGBoost com parâmetros fixos</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-num">Local</span>
+          <span class="stat-desc">Planilhas processadas sem armazenamento permanente</span>
+        </div>
+      </div>
+
+      <section class="section">
+        <h2>O que encontramos nos dados públicos</h2>
+        <p class="section-lead">
+          Os dados do PhysioNet Challenge 2019 reúnem 34 variáveis horárias de UTI. Quatro frentes revelaram tanto sinais fisiológicos quanto o peso do comportamento de coleta de exames.
+        </p>
+
+        <div class="findings-grid">
+          <article class="finding sage">
+            <span class="finding-tag">1 · Perfis fisiológicos (PCA + K-means)</span>
+            <h3>Dois perfis clínicos nas primeiras 24h</h3>
+            <p>A redução de 16 variáveis em 10 componentes agrupou pacientes sem usar o desfecho. Os dois grupos se sobrepõem, mas têm taxas distintas de sepse posterior.</p>
+            <div class="finding-meta">
+              <span>Sepse posterior: 3,62% vs 6,01%</span>
+              <span>Hgb mediana: 12,3 vs 9,6 g/dL</span>
+            </div>
+          </article>
+
+          <article class="finding blue">
+            <span class="finding-tag">2 · Regras de associação</span>
+            <h3>Solicitação combinada de exames sinaliza risco</h3>
+            <p>Registros com EtCO2 e SaO2 medidos no primeiro dia apresentaram incidência posterior de sepse mais de três vezes acima da taxa geral da coorte.</p>
+            <div class="finding-meta">
+              <span>56 de 364 casos (15,4%)</span>
+              <span>Lift 3,10x</span>
+            </div>
+          </article>
+
+          <article class="finding apricot">
+            <span class="finding-tag">3 · Padrão temporal respiratório</span>
+            <h3>Taquipneia sustentada antes da transição</h3>
+            <p>Três blocos seguidos de 3h com frequência respiratória mediana acima de 19,6 rpm ocorreram mais vezes nos casos do que nos controles pareados por hospital e hora.</p>
+            <div class="finding-meta">
+              <span>Casos: 34,8% (180/517)</span>
+              <span>Controles: 24,2% (+10,6 p.p.)</span>
+            </div>
+          </article>
+
+          <article class="finding lilac">
+            <span class="finding-tag">4 · Classificadores e histórico de medição</span>
+            <h3>O padrão de coleta superou valores isolados</h3>
+            <p>XGBoost atingiu a maior Precisão Média (0,0416 contra 0,0114 da referência), mas modelos treinados só com presença e recência de exames superaram os de valores puros.</p>
+            <div class="finding-meta">
+              <span>201 de 787 transições</span>
+              <span>12.487 horas de alarme falso</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Proposta de trabalho conjunto com a medicina</h2>
+        <p class="section-lead">
+          Dados públicos permitem estruturar o método, mas não substituem o contexto hospitalar. Três perguntas dependem diretamente da equipe clínica:
+        </p>
+
+        <ul class="collab-list">
+          <li>
+            <strong>Desfecho clínico real</strong>
+            <span>O rótulo público vem de uma regra do desafio (SOFA + suspeita de infecção). Com dados locais, podemos validar contra diagnóstico confirmado e hora real de conduta.</span>
+          </li>
+          <li>
+            <strong>Tolerância a falsos alertas</strong>
+            <span>Detectar mais transições elevou os alarmes falsos na UTI. A medicina define qual taxa de notificação por leito é aceitável sem gerar fadiga de alarme.</span>
+          </li>
+          <li>
+            <strong>Teste rápido em novos CSVs</strong>
+            <span>O analisador desta plataforma aplica as mesmas configurações sobre planilhas anônimas de outros hospitais, permitindo comparar perfis, regras e modelos.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section">
+        <div class="team-block">
+          <h2>Quem somos e privacidade</h2>
+          <p class="section-lead" style="margin-bottom: 12px;">
+            Projeto desenvolvido na disciplina de Introdução à Mineração de Dados do Instituto Federal de Educação, Ciência e Tecnologia de São Paulo (IFSP), com orientação da Prof. Ana Paula Abrantes de Castro e Shiguemori e encaminhamento de avaliação ao Prof. Elcio Hideiti Shiguemori. Código original em <a href="https://github.com/PichuFV/sepse-na-uti" target="_blank" rel="noopener">github.com/PichuFV/sepse-na-uti</a>.
+          </p>
+
+          <ul class="team-list">
+            <li>Alice Santos Monteiro de Barros</li>
+            <li>Fabio Vivarelli</li>
+            <li>João Pedro Veríssimo Gonçalves</li>
+            <li>João Vitor Gimenes dos Santos</li>
+            <li>Juan Santos Trigo Nasser</li>
+            <li>Lara Lima Silva</li>
+            <li>Nathan Henrique Guimarães de Oliveira</li>
+          </ul>
+
+          <div class="privacy-note">
+            <strong>LGPD e sigilo:</strong> envie apenas planilhas anonimizadas (sem nome, CPF ou número de prontuário). Por padrão, o CSV é processado diretamente no seu navegador via WebAssembly, sem envio ou gravação em servidor externo.
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="view-analyzer" class="view">
+      <h1>Analisador CSV agnóstico de dataset</h1>
+      <p class="intro">
+        Selecione uma das duas bases públicas de teste ou envie uma planilha CSV própria. O pipeline ajusta os módulos compatíveis com as colunas mapeadas mantendo as mesmas configurações do estudo.
+      </p>
+
+      <div class="analyzer-grid">
+        <div class="stack">
+          <div class="panel">
+            <h3>1. Escolher base de exemplo ou enviar CSV</h3>
+            <div class="preset-row">
+              <button class="preset-btn" id="btn-preset-physionet" type="button" onclick="loadPreset('physionet')">
+                <strong>PhysioNet Challenge 2019 (Original)</strong>
+                <span>Amostra real do estudo base: 300 internações, série horária, 42 colunas (1,3 MB). Habilita todos os 5 módulos.</span>
+              </button>
+              <button class="preset-btn" id="btn-preset-uci" type="button" onclick="loadPreset('uci')">
+                <strong>UCI Sepsis Survival (Secundário)</strong>
+                <span>Amostra tabular de 4.000 internações (idade, sexo, episódio e desfecho). Habilita auditoria, perfis, regras e classificadores.</span>
+              </button>
+            </div>
+
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Selecionar arquivo CSV">
+              <strong>Arraste um arquivo .csv aqui ou clique para selecionar</strong>
+              <span>Separador vírgula (,) ou ponto-e-vírgula (;) · UTF-8 ou Latin-1</span>
+              <input id="csv-file-input" type="file" accept=".csv,text/csv" hidden />
+            </div>
+
+            <div id="analyzer-status" class="status-bar" role="status"></div>
+          </div>
+
+          <div class="panel" id="mapping-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <h3 style="margin-bottom:2px;">2. Mapeamento de colunas</h3>
+                <span id="file-summary" style="font-size:13px; color:var(--muted);">Nenhum arquivo carregado ainda. Escolha um exemplo acima ou envie um CSV.</span>
+              </div>
+              <span id="mapping-badge" class="tag">Aguardando CSV</span>
+            </div>
+
+            <div class="table-wrap" id="preview-wrap" style="display:none;">
+              <table id="preview-table" class="mono"></table>
+            </div>
+
+            <div class="mapping-fields">
+              <div class="field">
+                <label for="map-id">ID do paciente / internação (opcional)</label>
+                <select id="map-id"></select>
+              </div>
+              <div class="field">
+                <label for="map-time">Coluna de tempo / hora (opcional)</label>
+                <select id="map-time"></select>
+              </div>
+              <div class="field">
+                <label for="map-target">Desfecho binário 0/1 (opcional)</label>
+                <select id="map-target"></select>
+              </div>
+              <div class="field">
+                <label for="map-resp">Frequência respiratória para bloco temporal (opcional)</label>
+                <select id="map-resp"></select>
+              </div>
+            </div>
+
+            <div>
+              <span style="font-size:13px; font-weight:600; display:block;">Variáveis numéricas incluídas na mineração</span>
+              <div class="chips" id="feature-chips"></div>
+            </div>
+
+            <div style="padding:12px 14px; background:var(--paper); border:1px solid var(--line); border-radius:5px; margin-bottom:16px;">
+              <span style="font-size:12.5px; font-weight:600; display:block; margin-bottom:8px;">Módulos habilitados para este mapeamento</span>
+              <div id="modules-preview" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            </div>
+
+            <div class="mapping-fields" style="margin-bottom:16px;">
+              <div class="field">
+                <label for="engine-select">Motor de execução</label>
+                <select id="engine-select">
+                  <option value="pyodide">Navegador (Python/WebAssembly · zero servidor)</option>
+                  <option value="api">Backend FastAPI local/remoto (XGBoost nativo)</option>
+                </select>
+              </div>
+              <div class="field" id="api-url-wrap" style="display:none;">
+                <label for="api-url">URL do backend FastAPI</label>
+                <input id="api-url" type="url" value="http://localhost:8000" />
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+              <span class="mono" style="font-size:12px; color:var(--muted);">Árvore (prof. 5) · RF (160) · XGB/HistGB (300, lr 0.05)</span>
+              <button class="btn btn-primary" id="run-btn" type="button" disabled onclick="executePipeline()">Executar pipeline e gerar gráficos</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <h3>Estrutura suportada do CSV</h3>
+          <p style="font-size:13.5px; color:var(--ink-soft); margin:0;">
+            Não é obrigatório usar os mesmos nomes de coluna do PhysioNet 2019.
+          </p>
+          <ul class="guide-items">
+            <li>
+              <strong>1. Formato das linhas</strong>
+              Aceita 1 linha por paciente (tabular) ou várias linhas por internação ordenadas por hora (série temporal).
+            </li>
+            <li>
+              <strong>2. Cabeçalho e separador</strong>
+              A primeira linha deve trazer os nomes das colunas. Vírgula e ponto-e-vírgula são detectados automaticamente.
+            </li>
+            <li>
+              <strong>3. Células vazias</strong>
+              Valores ausentes em exames laboratoriais são esperados e entram no cálculo de cobertura e indicadores de medição.
+            </li>
+            <li>
+              <strong>4. Coluna alvo 0/1 opcional</strong>
+              Sem coluna de desfecho, o sistema ainda gera auditoria e perfis (PCA + K-means). Com coluna binária 0/1, habilita regras e classificadores.
+            </li>
+            <li>
+              <strong>5. Anonimização</strong>
+              Remova nomes, CPF ou prontuários antes de carregar qualquer planilha hospitalar.
+            </li>
+          </ul>
+          <button class="btn" style="width:100%;" type="button" onclick="downloadTemplateCsv()">Baixar CSV modelo (.csv)</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-results" class="view">
+      <div class="results-header">
+        <div>
+          <span class="mono" style="font-size:12px; color:var(--teal-dark);" id="res-subtitle">Estudo base · PhysioNet Challenge 2019</span>
+          <h2 id="res-title" style="margin-top:4px;">Resultados publicados (40.336 internações)</h2>
+          <div id="res-badges" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" type="button" onclick="switchView('analyzer')">Testar outro CSV</button>
+          <button class="btn btn-sm" type="button" onclick="exportResultJson()">Exportar JSON</button>
+          <button class="btn btn-primary btn-sm" type="button" onclick="window.print()">Imprimir / PDF</button>
+        </div>
+      </div>
+
+      <div class="subnav">
+        <button class="subnav-btn active" type="button" onclick="filterBlocks('all', this)">Todos os blocos</button>
+        <button class="subnav-btn" type="button" onclick="filterBlocks('audit', this)">1. Auditoria</button>
+        <button class="subnav-btn" type="button" onclick="filterBlocks('profiles', this)">2. Perfis (PCA/K-means)</button>
+        <button class="subnav-btn" type="button" onclick="filterBlocks('rules', this)">3. Regras</button>
+        <button class="subnav-btn" type="button" onclick="filterBlocks('temporal', this)">4. Padrão Temporal</button>
+        <button class="subnav-btn" type="button" onclick="filterBlocks('classification', this)">5. Classificadores</button>
+      </div>
+
+      <div id="block-audit" class="result-block"></div>
+      <div id="block-profiles" class="result-block"></div>
+      <div id="block-rules" class="result-block"></div>
+      <div id="block-temporal" class="result-block"></div>
+      <div id="block-classification" class="result-block"></div>
+    </section>
+
+    <footer class="footer">
+      <span>Sepse na UTI · Instituto Federal de São Paulo (IFSP)</span>
+      <span>Repositório base: <a href="https://github.com/PichuFV/sepse-na-uti" target="_blank" rel="noopener">PichuFV/sepse-na-uti</a></span>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

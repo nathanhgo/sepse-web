@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sepse na UTI · Apresentação para Pesquisa Médica (IFSP)</title>
+  <style>
+    :root {
+      --ink: #193a40;
+      --teal: #087d76;
+      --orange: #b7683c;
+      --muted: #687777;
+      --paper: #f8f4eb;
+      --surface: #fffdf8;
+      --line: #d9ddd4;
+      --sage: #e7eee3;
+      --blue: #e6edf1;
+      --apricot: #f4e6d7;
+      --lilac: #ede7ef;
+      --scale: 1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #e9e4d9;
+      color: var(--ink);
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      overflow: hidden;
+    }
+
+    #viewport {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #stage {
+      width: 1440px;
+      height: 810px;
+      flex: none;
+      transform: scale(var(--scale));
+      transform-origin: center;
+      position: relative;
+      background: var(--paper);
+      box-shadow: 0 12px 40px rgba(25, 58, 64, 0.14);
+    }
+
+    .slide {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 1440px;
+      height: 810px;
+      background: var(--paper);
+      padding: 54px 76px 86px;
+      overflow: hidden;
+    }
+
+    .slide.active { display: block; }
+
+    .slide h1, .slide h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      color: var(--ink);
+      margin: 0 0 26px;
+    }
+
+    .slide h1 {
+      font-size: 62px;
+      line-height: 1.08;
+      letter-spacing: -1.5px;
+      max-width: 1180px;
+    }
+
+    .slide h2 {
+      font-size: 48px;
+      line-height: 1.13;
+      letter-spacing: -1.2px;
+      max-width: 1260px;
+    }
+
+    .eyebrow {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    .lead {
+      font-size: 29px;
+      line-height: 1.38;
+      color: #25474b;
+      margin: 0 0 28px;
+      max-width: 1200px;
+    }
+
+    .content {
+      font-size: 24px;
+      line-height: 1.42;
+    }
+
+    .content p { margin: 0 0 18px; }
+    .content h3 { font-size: 27px; margin: 0 0 12px; font-weight: 600; }
+    .content ul { margin: 0; padding-left: 28px; }
+    .content li { margin: 0 0 14px; }
+
+    .takeaway {
+      font-size: 24px;
+      border-top: 1px solid #cfd8cd;
+      padding-top: 18px;
+      margin-top: 26px;
+      color: #25474b;
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin: 18px 0;
+    }
+
+    .card-grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      padding: 26px 28px;
+      border: 1px solid #cddbcc;
+      border-top: 3px solid #6d9682;
+      border-radius: 10px;
+      background: var(--sage);
+    }
+
+    .card.blue { background: var(--blue); border-color: #cfdae0; border-top-color: #6c8da1; }
+    .card.apricot { background: var(--apricot); border-color: #e4cfbb; border-top-color: #b98661; }
+    .card.lilac { background: var(--lilac); border-color: #d9cedf; border-top-color: #9c85ab; }
+    .card.surface { background: var(--surface); border-color: var(--line); border-top-color: var(--teal); }
+
+    .card h3 { font-size: 25px; margin: 0 0 10px; }
+    .card p { font-size: 22px; line-height: 1.4; margin: 0; color: #25474b; }
+
+    .statline {
+      display: flex;
+      gap: 36px;
+      justify-content: space-between;
+      margin: 26px 0 32px;
+    }
+
+    .statline > div { flex: 1; }
+
+    .stat-num {
+      display: block;
+      font-size: 58px;
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -1.5px;
+      color: var(--teal);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-num.warm { color: var(--orange); }
+
+    .stat-label {
+      display: block;
+      font-size: 21px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.32;
+    }
+
+    .chart-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+
+    .chart-panel svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 21px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .data-table th, .data-table td {
+      padding: 14px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .data-table th {
+      background: #efeae0;
+      font-weight: 600;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .team-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .team-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 20px;
+    }
+
+    .slide-foot {
+      position: absolute;
+      left: 76px;
+      right: 76px;
+      bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    /* HUD Controls */
+    .hud {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(25, 58, 64, 0.92);
+      color: var(--paper);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .hud button, .hud a {
+      appearance: none;
+      border: 1px solid rgba(248, 244, 235, 0.25);
+      background: transparent;
+      color: var(--paper);
+      padding: 5px 11px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .hud button:hover, .hud a:hover {
+      background: rgba(248, 244, 235, 0.14);
+    }
+
+    .hud-count {
+      font-variant-numeric: tabular-nums;
+      padding: 0 6px;
+    }
+
+    @page {
+      size: 1440px 810px;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: var(--paper);
+        overflow: visible;
+      }
+      #viewport {
+        height: auto;
+        display: block;
+      }
+      #stage {
+        transform: none !important;
+        width: auto;
+        height: auto;
+        box-shadow: none;
+      }
+      .slide {
+        display: block !important;
+        position: relative !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+      }
+      .hud {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+
+      <!-- SLIDE 1: CAPA -->
+      <section class="slide active" data-title="Capa">
+        <p class="eyebrow">Instituto Federal de São Paulo (IFSP) · Pesquisa Aplicada em Saúde</p>
+        <h1>Sepse na UTI: o que dados públicos já revelam e como avançar com a Medicina</h1>
+        <p class="lead">
+          Uma síntese clínica dos padrões encontrados em 40.336 internações públicas e uma proposta de validação conjunta com pesquisadores da área médica.
+        </p>
+        <div class="statline">
+          <div>
+            <span class="stat-num">40.336</span>
+            <span class="stat-label">Internações de UTI públicas analisadas (Hospitais A e B)</span>
+          </div>
+          <div>
+            <span class="stat-num">1,30M</span>
+            <span class="stat-label">Horas clínicas avaliadas na janela de antecipação</span>
+          </div>
+          <div>
+            <span class="stat-num warm">4 frentes</span>
+            <span class="stat-label">Perfis, exames solicitados, respiração e modelos preditivos</span>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Orientação: Prof. Ana Paula Abrantes de Castro e Shiguemori · Avaliação: Prof. Elcio Hideiti Shiguemori</span>
+          <span>1 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: O DESAFIO CLÍNICO -->
+      <section class="slide" data-title="Desafio Clínico">
+        <p class="eyebrow">Contexto na Beira do Leito</p>
+        <h2>Por que detectar a sepse cedo continua difícil na UTI</h2>
+        <div class="content">
+          <div class="card-grid three">
+            <div class="card sage">
+              <h3>Evolução silenciosa</h3>
+              <p>Antes da disfunção orgânica evidente, alterações sutis de frequência respiratória, pressão e exames já começam a surgir de forma fragmentada.</p>
+            </div>
+            <div class="card blue">
+              <h3>Dados irregulares</h3>
+              <p>Sinais vitais entram a cada hora, enquanto exames laboratoriais como lactato e gasometria só aparecem quando a equipe suspeita e solicita.</p>
+            </div>
+            <div class="card apricot">
+              <h3>Custo do falso alarme</h3>
+              <p>Um sistema sensível demais gera excesso de notificações na UTI e perde credibilidade clínica; um conservador demais atrasa o alerta.</p>
+            </div>
+          </div>
+          <p class="takeaway">
+            <strong>Pergunta deste trabalho:</strong> até onde conseguimos enxergar padrões clínicos usando exclusivamente bases públicas abertas, e onde começa a necessidade de parceria com a Medicina?
+          </p>
+        </div>
+        <div class="slide-foot">
+          <span>Sepse na UTI · Leitura Clínica</span>
+          <span>2 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: O QUE TINHAMOS NOS DADOS PUBLICOS -->
+      <section class="slide" data-title="Base Pública">
+        <p class="eyebrow">Escopo da Base Pública (PhysioNet 2019)</p>
+        <h2>O que estava disponível para análise e o que ficou de fora</h2>
+        <div class="content columns">
+          <div class="card sage">
+            <h3>O que os registros públicos trazem</h3>
+            <ul>
+              <li><strong>40.336 internações</strong> de dois hospitais distintos (20.336 no Hospital A e 20.000 no Hospital B).</li>
+              <li><strong>34 variáveis horárias</strong>: sinais vitais de monitor contínuo (FC, SpO2, PAM, FR, Temp) e exames laboratoriais.</li>
+              <li><strong>Marcação temporal de sepse</strong> definida pelo protocolo do desafio (escore SOFA combinado a suspeita clínica).</li>
+            </ul>
+          </div>
+          <div class="card apricot">
+            <h3>O que falta nas bases abertas</h3>
+            <ul>
+              <li><strong>Sem prescrições e condutas</strong>: não há horário de início de antibiótico, volume ou droga vasoativa.</li>
+              <li><strong>Sem culturas ou imagem</strong>: não sabemos o foco infeccioso nem a justificativa médica do pedido de exame.</li>
+              <li><strong>Sem desfecho hospitalar completo</strong>: a base encerra na alta da UTI ou na transição do rótulo do desafio.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Base pública: PhysioNet / CinC Challenge 2019</span>
+          <span>3 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: PERFIS FISIOLOGICOS -->
+      <section class="slide" data-title="Perfis no 1o Dia">
+        <p class="eyebrow">Achado 1 · Agrupamento sem Rótulo Prévio</p>
+        <h2>Dois perfis clínicos distintos já apareceram nas primeiras 24 horas</h2>
+        <div class="content columns">
+          <div class="card-grid" style="grid-template-columns:1fr; margin:0;">
+            <div class="card sage">
+              <h3>Perfil 1 · Estável (3.038 internações na confirmação)</h3>
+              <p><strong>3,62%</strong> evoluíram com sepse posterior (110 casos). Mediana de hemoglobina de <strong>12,3 g/dL</strong>.</p>
+            </div>
+            <div class="card apricot">
+              <h3>Perfil 2 · Maior risco (3.927 internações na confirmação)</h3>
+              <p><strong>6,01%</strong> evoluíram com sepse posterior (236 casos). Mediana de hemoglobina de <strong>9,6 g/dL</strong>.</p>
+            </div>
+          </div>
+          <div class="chart-panel">
+            <h3 style="font-size:21px; margin-bottom:10px;">Comparação de risco posterior por perfil (23.216 pacientes elegíveis)</h3>
+            <svg viewBox="0 0 540 310" aria-label="Comparação entre Perfil 1 e Perfil 2">
+              <rect x="20" y="16" width="500" height="240" fill="#f8f4eb" stroke="#d9ddd4" rx="8" />
+              <rect x="115" y="140" width="90" height="90" fill="#087d76" rx="5" />
+              <text x="128" y="128" font-size="22" font-weight="700" fill="#193a40">3,62%</text>
+              <text x="115" y="280" font-size="18" fill="#193a40">Perfil 1 (12,3 g/dL)</text>
+
+              <rect x="325" y="80" width="90" height="150" fill="#b7683c" rx="5" />
+              <text x="338" y="68" font-size="22" font-weight="700" fill="#193a40">6,01%</text>
+              <text x="320" y="280" font-size="18" fill="#193a40">Perfil 2 (9,6 g/dL)</text>
+            </svg>
+            <p style="font-size:18px; color:var(--muted); margin:10px 0 0;">
+              Os grupos se sobrepõem clinicamente (baixa separação geométrica): servem como estratificação inicial, não como triagem isolada.
+            </p>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Análise sobre medianas das primeiras 24h sem uso do diagnóstico final</span>
+          <span>4 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: REGRAS DE ASSOCIACAO -->
+      <section class="slide" data-title="Sinal nos Exames">
+        <p class="eyebrow">Achado 2 · Combinações de Exames no 1º Dia</p>
+        <h2>O simples registro combinado de dois exames elevou a taxa de sepse em 3,1x</h2>
+        <div class="content">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Combinação observada nas primeiras 24h</th>
+                <th>Natureza do sinal</th>
+                <th>Casos com sepse depois</th>
+                <th>Razão sobre a média (4,97%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>EtCO2 e SaO2 medidos no primeiro dia</strong></td>
+                <td>Solicitação de exames</td>
+                <td><strong>56 de 364 (15,4%)</strong></td>
+                <td><strong>3,10x</strong> (concentrado no Hospital B)</td>
+              </tr>
+              <tr>
+                <td><strong>Potássio no tercil inferior + Leucócitos no superior</strong></td>
+                <td>Alteração laboratorial</td>
+                <td><strong>51 de 625 (8,16%)</strong></td>
+                <td><strong>1,64x</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="card blue" style="margin-top:26px;">
+            <h3>Leitura para a equipe médica</h3>
+            <p>
+              Quando a equipe de plantão pede gasometria arterial ou capnografia nas primeiras 24 horas, ela já está captando uma suspeita clínica que precede a mudança formal do escore de sepse.
+            </p>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Regras selecionadas na descoberta (70%) e confirmadas nos 30% reservados</span>
+          <span>5 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: PADRAO RESPIRATORIO -->
+      <section class="slide" data-title="Padrão Respiratório">
+        <p class="eyebrow">Achado 3 · Dinâmica nas 12 Horas Prévias</p>
+        <h2>Taquipneia sustentada apareceu mais nos casos antes do agravamento</h2>
+        <div class="content columns">
+          <div class="chart-panel">
+            <h3 style="font-size:21px; margin-bottom:10px;">4 blocos de 3 horas antes do marco clínico (517 pares)</h3>
+            <svg viewBox="0 0 540 280" aria-label="Padrão respiratório 3x3h">
+              <rect x="30" y="16" width="480" height="205" fill="#f8f4eb" stroke="#d9ddd4" rx="8" />
+              <line x1="30" y1="122" x2="510" y2="122" stroke="#687777" stroke-dasharray="6 5" />
+              <text x="330" y="112" font-size="16" fill="#687777">Limiar: 19,6 rpm</text>
+
+              <polyline fill="none" stroke="#6c8da1" stroke-width="4" points="95,160 210,156 325,152 440,145" />
+              <circle cx="95" cy="160" r="6" fill="#6c8da1" /><circle cx="210" cy="156" r="6" fill="#6c8da1" />
+              <circle cx="325" cy="152" r="6" fill="#6c8da1" /><circle cx="440" cy="145" r="6" fill="#6c8da1" />
+
+              <polyline fill="none" stroke="#b7683c" stroke-width="4.5" points="95,134 210,96 325,78 440,58" />
+              <circle cx="95" cy="134" r="6.5" fill="#b7683c" /><circle cx="210" cy="96" r="6.5" fill="#b7683c" />
+              <circle cx="325" cy="78" r="6.5" fill="#b7683c" /><circle cx="440" cy="58" r="6.5" fill="#b7683c" />
+
+              <text x="64" y="246" font-size="16" fill="#193a40">-12h a -9h</text>
+              <text x="180" y="246" font-size="16" fill="#193a40">-9h a -6h</text>
+              <text x="296" y="246" font-size="16" fill="#193a40">-6h a -3h</text>
+              <text x="415" y="246" font-size="16" fill="#193a40">-3h a 0h</text>
+            </svg>
+          </div>
+          <div>
+            <div class="statline" style="margin:0 0 22px;">
+              <div>
+                <span class="stat-num warm">34,8%</span>
+                <span class="stat-label">Casos com 3 blocos seguidos acima de 19,6 rpm (180/517)</span>
+              </div>
+              <div>
+                <span class="stat-num">24,2%</span>
+                <span class="stat-label">Controles do mesmo hospital e hora (125/517)</span>
+              </div>
+            </div>
+            <p>
+              A diferença de <strong>+10,6 pontos percentuais</strong> se manteve estável quando repetimos o pareamento 30 vezes, mostrando valor em acompanhar a persistência da frequência respiratória e não apenas uma medida isolada.
+            </p>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Comparação pareada por hospital e tempo de internação em UTI</span>
+          <span>6 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: ANTECIPACAO E FALSOS ALERTAS -->
+      <section class="slide" data-title="Antecipação e Alertas">
+        <p class="eyebrow">Achado 4 · Antecipação de 1 a 6 Horas</p>
+        <h2>Antecipar casos traz ganho real, mas gera custo alto de alarmes falsos</h2>
+        <div class="content">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Modelo avaliado (388.644 horas)</th>
+                <th>Transições sinalizadas (de 787)</th>
+                <th>Sensibilidade por hora</th>
+                <th>Precisão por alerta</th>
+                <th>Horas de alarme falso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Árvore de Decisão</strong></td>
+                <td>99 (12,6%)</td>
+                <td>11,3%</td>
+                <td>5,14%</td>
+                <td>9.227 horas</td>
+              </tr>
+              <tr>
+                <td><strong>Random Forest</strong></td>
+                <td>119 (15,1%)</td>
+                <td>10,4%</td>
+                <td><strong>6,64%</strong></td>
+                <td><strong>6.436 horas</strong></td>
+              </tr>
+              <tr>
+                <td><strong>XGBoost</strong></td>
+                <td><strong>201 (25,5%)</strong></td>
+                <td><strong>18,4%</strong></td>
+                <td>6,10%</td>
+                <td>12.487 horas</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="takeaway">
+            <strong>Questão clínica aberta:</strong> na prática de UTI, um único alerta por paciente vale mais do que dezenas de avisos horários seguidos. Precisamos definir com a Medicina quantos alertas por turno são toleráveis.
+          </p>
+        </div>
+        <div class="slide-foot">
+          <span>Prevalência natural na confirmação: 1,14% das horas (4.420 positivas)</span>
+          <span>7 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: COMPORTAMENTO VS BIOLOGIA -->
+      <section class="slide" data-title="Medição vs Biologia">
+        <p class="eyebrow">Descoberta Crítica para Pesquisa Médica</p>
+        <h2>O padrão de solicitação de exames pesou mais do que os valores laboratoriais</h2>
+        <div class="content columns">
+          <div class="card lilac">
+            <h3>O que os modelos realmente usaram</h3>
+            <p>
+              A primeira pergunta da Árvore de Decisão não foi o valor do lactato, e sim <strong>se o lactato já havia sido pedido até aquela hora</strong>. Quando isolamos apenas "quais exames existem e há quanto tempo", o desempenho superou o uso exclusivo dos valores numéricos.
+            </p>
+          </div>
+          <div class="card surface">
+            <h3>Por que isso importa para a Medicina</h3>
+            <ul>
+              <li>Em dados públicos, o modelo aprende a <strong>rotina da equipe</strong> (quando o médico desconfia e pede exames).</li>
+              <li>Se levado para outro hospital com protocolo diferente de coleta, o desempenho cai.</li>
+              <li>Separar sinal biológico de conduta médica exige dados hospitalares reais com carimbo de suspeita clínica.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Hospital A vs Hospital B · Teste de transferência entre hospitais</span>
+          <span>8 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: PROPOSTA COM A MEDICINA -->
+      <section class="slide" data-title="Parceria Clínica">
+        <p class="eyebrow">Próximos Passos</p>
+        <h2>O que podemos construir em parceria com pesquisadores da Medicina</h2>
+        <div class="content">
+          <div class="card-grid">
+            <div class="card sage">
+              <h3>1. Coorte hospitalar local</h3>
+              <p>Testar os mesmos métodos em planilhas retrospectivas de hospitais brasileiros para medir como os perfis e regras se comportam na prática local.</p>
+            </div>
+            <div class="card blue">
+              <h3>2. Desfecho clinicamente validado</h3>
+              <p>Substituir a regra automática do PhysioNet pelo diagnóstico confirmado em prontuário e pela hora real de início da antibioticoterapia.</p>
+            </div>
+            <div class="card apricot">
+              <h3>3. Política de alertas sem fadiga</h3>
+              <p>Ajustar o limiar para disparar no máximo um número seguro de alertas por turno de enfermagem/UTI, priorizando casos sem suspeita ainda aberta.</p>
+            </div>
+            <div class="card lilac">
+              <h3>4. Inclusão de variáveis de conduta</h3>
+              <p>Incorporar balanço hídrico, culturas, uso de vasopressores e foco infeccioso para distinguir piora clínica de rotina laboratorial.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Proposta de colaboração interdisciplinar IFSP + Medicina</span>
+          <span>9 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: SISTEMA WEB -->
+      <section class="slide" data-title="Sistema Web">
+        <p class="eyebrow">Ferramenta Pronta para Testes</p>
+        <h2>Sistema web aberto para testar novas planilhas CSV sem programação</h2>
+        <div class="content columns">
+          <div class="card surface">
+            <h3>Como funciona para o pesquisador</h3>
+            <ul>
+              <li>Aceita qualquer CSV clínico anonimizado (1 linha por paciente ou série horária).</li>
+              <li>Mapeamento simples das colunas de ID, tempo, frequência respiratória e desfecho.</li>
+              <li>Executa exatamente os mesmos parâmetros do estudo e gera os gráficos na hora.</li>
+              <li>Inclui duas bases públicas prontas para teste em um clique.</li>
+            </ul>
+          </div>
+          <div class="card sage">
+            <h3>Sigilo e privacidade (LGPD)</h3>
+            <p>
+              As planilhas são processadas localmente no navegador via WebAssembly, sem envio ou armazenamento em banco de dados externo.
+            </p>
+            <p style="margin-top:20px; font-size:20px; color:var(--teal); font-weight:600;">
+              Acesse em: sepse-na-uti.nathanguimaraes.com.br
+            </p>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Portal web e analisador reproduzível</span>
+          <span>10 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: CONCLUSAO E EQUIPE -->
+      <section class="slide" data-title="Conclusão e Equipe">
+        <p class="eyebrow">Fechamento e Equipe</p>
+        <h2>Síntese e créditos do projeto</h2>
+        <div class="content columns">
+          <div>
+            <h3>Em resumo</h3>
+            <ul>
+              <li>Bases públicas revelaram perfis distintos, regras de exame (3,10x) e taquipneia pré-evento (+10,6 p.p.).</li>
+              <li>Classificadores antecipam 1 a 6h, mas dependem fortemente do padrão de pedido de exames.</li>
+              <li>O próximo salto exige validação clínica local e definição médica do alarme útil.</li>
+            </ul>
+            <p style="margin-top:22px; font-size:20px; color:var(--muted);">
+              Orientação: Prof. Ana Paula Abrantes de Castro e Shiguemori (IFSP)<br />
+              Avaliação: Prof. Elcio Hideiti Shiguemori
+            </p>
+          </div>
+          <div>
+            <h3>Integrantes (IFSP · Mineração de Dados)</h3>
+            <div class="team-pills">
+              <div class="team-item">Alice Santos Monteiro de Barros</div>
+              <div class="team-item">Fabio Vivarelli</div>
+              <div class="team-item">João Pedro Veríssimo Gonçalves</div>
+              <div class="team-item">João Vitor Gimenes dos Santos</div>
+              <div class="team-item">Juan Santos Trigo Nasser</div>
+              <div class="team-item">Lara Lima Silva</div>
+              <div class="team-item">Nathan Henrique Guimarães de Oliveira</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Obrigado · IFSP</span>
+          <span>11 / 11</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="hud" aria-label="Controles da apresentação">
+    <button type="button" onclick="prevSlide()" aria-label="Slide anterior">Anterior</button>
+    <span class="hud-count" id="hud-count">1 / 11</span>
+    <button type="button" onclick="nextSlide()" aria-label="Próximo slide">Próximo</button>
+    <a href="https://sepse-na-uti.nathanguimaraes.com.br" target="_blank" rel="noopener">Abrir Sistema Web</a>
+    <button type="button" onclick="window.print()">PDF</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let current = 0;
+
+    function fitStage() {
+      const s = Math.min(window.innerWidth / 1440, window.innerHeight / 810);
+      document.documentElement.style.setProperty('--scale', Math.min(s, 1.35));
+    }
+
+    function showSlide(idx) {
+      current = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((el, i) => el.classList.toggle('active', i === current));
+      document.getElementById('hud-count').textContent = `${current + 1} / ${slides.length}`;
+      history.replaceState(null, '', `#${current + 1}`);
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    window.addEventListener('resize', fitStage);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Home') {
+        showSlide(0);
+      } else if (e.key === 'End') {
+        showSlide(slides.length - 1);
+      }
+    });
+
+    fitStage();
+    const hashNum = parseInt(location.hash.replace('#', ''), 10);
+    if (!Number.isNaN(hashNum) && hashNum >= 1 && hashNum <= slides.length) {
+      showSlide(hashNum - 1);
+    }
+  </script>
+</body>
+</html>
